@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sky Grill – Rate Your Experience</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --saffron:#E8871E;
+  --saffron-d:#C96F0A;
+  --green:#1B7A4A;
+  --green-l:#E8F5EE;
+  --red:#C0392B;
+  --red-l:#FDECEA;
+  --text:#1A1A1A;
+  --muted:#6B7280;
+  --border:#E5E7EB;
+  --white:#FFFFFF;
+  --bg:#F9F7F4;
+}
+
+html,body{height:100%;width:100%}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  overflow-x:hidden;
+}
+
+/* HEADER */
+.header{
+  width:100%;
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.h-left{display:flex;align-items:center;gap:12px}
+.h-logo{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,#E8871E,#f5a623);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  box-shadow:0 2px 8px rgba(232,135,30,0.2);
+}
+.h-name{font-size:17px;font-weight:700;color:var(--text);line-height:1.1}
+.h-loc{font-size:11px;color:var(--muted);margin-top:1px}
+.h-badge{
+  background:#FFF4E6;border:1px solid #F5C78A;
+  color:#C96F0A;font-size:11px;font-weight:600;
+  padding:5px 12px;border-radius:20px;white-space:nowrap;
+}
+
+/* CARD */
+.card{
+  width:100%;max-width:430px;
+  background:var(--white);
+  border-radius:24px;
+  padding:30px 24px;
+  margin:20px 14px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.08);
+}
+
+/* SCREEN CONTROL */
+.screen{display:none;opacity:0;transform:translateY(20px);transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1)}
+.screen.active{display:block;opacity:1;transform:translateY(0)}
+
+/* STEP 1 - STARS */
+.s1-head{text-align:center;margin-bottom:28px}
+.s1-emoji{font-size:48px;display:block;margin-bottom:10px;transition:transform 0.3s ease}
+.s1-title{font-size:20px;font-weight:700;color:var(--text)}
+.s1-sub{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+.stars-row{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.star{
+  font-size:50px;cursor:pointer;
+  color:#E5E7EB;
+  transition:color 0.12s,transform 0.15s ease;
+  user-select:none;line-height:1;
+}
+.star.lit{color:#FBBF24}
+.star:hover{transform:scale(1.2);filter:drop-shadow(0 4px 8px rgba(251,191,36,0.4))}
+
+.star-label{
+  text-align:center;font-size:14px;font-weight:600;
+  height:22px;margin-bottom:6px;transition:all 0.2s;
+}
+
+.rating-info{
+  display:flex;align-items:center;justify-content:center;
+  gap:8px;margin-bottom:24px;
+  font-size:12px;color:var(--muted);
+}
+
+/* STEP 2 - PROMPTS */
+.prompts-head{text-align:center;margin-bottom:20px}
+.prompts-title{font-size:17px;font-weight:700;color:var(--text)}
+.prompts-sub{font-size:12px;color:var(--muted);margin-top:5px}
+
+.chips-label{
+  font-size:11px;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:0.7px;
+  margin-bottom:10px;margin-top:8px;
+}
+.chips-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:8px;margin-bottom:20px;
+}
+.chip{
+  padding:12px 10px;border-radius:12px;
+  border:1.5px solid var(--border);
+  font-size:12px;font-weight:500;
+  cursor:pointer;
+  display:flex;flex-direction:column;
+  align-items:center;gap:5px;text-align:center;
+  transition:all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background:#FAFAFA;
+  color:#4B5563;line-height:1.3;
+  user-select:none;
+}
+.chip .ci{font-size:20px}
+.chip.pos.sel{border-color:var(--green);background:var(--green-l);color:var(--green);transform:scale(0.98)}
+.chip.neg.sel{border-color:var(--red);background:var(--red-l);color:var(--red);transform:scale(0.98)}
+.chip:active{transform:scale(0.95)}
+
+.submit-btn{
+  width:100%;padding:16px;border:none;
+  border-radius:14px;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.2px;
+  user-select:none;
+}
+.btn-good{
+  background:linear-gradient(135deg,#E8871E,#f5a623);
+  color:white;box-shadow:0 4px 14px rgba(232,135,30,0.3);
+}
+.btn-good:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(232,135,30,0.4)}
+.btn-good:active{transform:translateY(0)}
+.btn-bad{background:#1A1A1A;color:white}
+.btn-bad:hover{background:#333;transform:translateY(-2px)}
+.btn-bad:active{transform:translateY(0)}
+
+/* STEP 3 GOOD */
+.good-result{text-align:center}
+.gr-icon{font-size:64px;margin-bottom:14px;display:block;animation:bounce 0.6s ease}
+.gr-title{font-size:22px;font-weight:800;color:var(--green);margin-bottom:8px}
+.gr-msg{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:24px;max-width:300px;margin-left:auto;margin-right:auto}
+
+.review-selected{
+  background:#F0FDF4;border:1px solid #BBF7D0;
+  border-radius:12px;padding:14px;margin-bottom:20px;
+  text-align:left;
+}
+.rs-label{font-size:11px;font-weight:600;color:#166534;margin-bottom:6px}
+.rs-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rs-tag{
+  background:#DCFCE7;color:#166534;
+  font-size:11px;font-weight:500;
+  padding:4px 10px;border-radius:20px;
+}
+
+.g-btn{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;width:100%;padding:15px;
+  background:white;border:2px solid #4285F4;
+  border-radius:14px;color:#4285F4;
+  font-size:14px;font-weight:700;
+  cursor:pointer;text-decoration:none;
+  transition:all 0.2s;margin-bottom:10px;
+}
+.g-btn:hover{background:#4285F4;color:white;transform:translateY(-2px)}
+.g-btn:active{transform:translateY(0)}
+
+/* STEP 3 BAD */
+.bad-result{text-align:center}
+.br-icon{font-size:64px;margin-bottom:14px;display:block;animation:pulse 0.6s ease}
+.br-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px}
+.br-msg{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+
+/* TIMER */
+.timer-box{
+  background:#FFF7ED;border:2px solid #FED7AA;
+  border-radius:16px;padding:18px;margin-bottom:18px;
+}
+.tb-title{font-size:13px;font-weight:700;color:#C2410C;margin-bottom:10px}
+.tb-timer{
+  font-size:36px;font-weight:800;color:#EA580C;
+  font-variant-numeric:tabular-nums;letter-spacing:2px;
+  margin-bottom:6px;font-family:'Courier New',monospace;
+}
+.tb-sub{font-size:11px;color:#9A3412}
+
+.alert-sent{
+  background:#F0FDF4;border:1px solid #BBF7D0;
+  border-radius:12px;padding:14px;margin-bottom:16px;
+  text-align:left;
+}
+.as-title{font-size:12px;font-weight:700;color:#166534;margin-bottom:8px}
+.as-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#166534;margin-bottom:4px;line-height:1.4}
+
+.private-note{
+  font-size:11px;color:var(--muted);
+  background:#F9FAFB;border-radius:8px;
+  padding:10px;line-height:1.6;
+}
+
+/* ESCALATION SCREEN */
+.esc-result{text-align:center}
+.esc-icon{font-size:64px;margin-bottom:14px;display:block;animation:shake 0.5s ease}
+.esc-title{font-size:20px;font-weight:800;color:var(--red);margin-bottom:8px}
+.esc-msg{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.esc-btn{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;width:100%;padding:15px;
+  background:white;border:2px solid var(--red);
+  border-radius:14px;color:var(--red);
+  font-size:14px;font-weight:700;
+  cursor:pointer;text-decoration:none;
+  transition:all 0.2s;
+}
+.esc-btn:hover{background:var(--red);color:white;transform:translateY(-2px)}
+.esc-btn:active{transform:translateY(0)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ANIMATIONS */
+@keyframes bounce{
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse{
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes shake{
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* FOOTER */
+.footer{
+  text-align:center;padding:16px 20px;
+  font-size:11px;color:#C4C9D4;margin-bottom:10px;
+  width:100%;
+}
+.footer span{color:var(--saffron);font-weight:700}
+
+/* QR CODE MODAL */
+.qr-modal{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.7);z-index:1000;
+  justify-content:center;align-items:center;
+  padding:20px;
+}
+.qr-modal.show{display:flex}
+.qr-content{
+  background:white;border-radius:20px;padding:30px;
+  max-width:400px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.3);
+}
+.qr-close{
+  position:absolute;top:20px;right:20px;
+  background:white;border:none;border-radius:50%;
+  width:40px;height:40px;font-size:24px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  z-index:1001;
+}
+#qrcode{margin:20px auto}
+.qr-url{
+  background:#F3F4F6;padding:12px;border-radius:8px;
+  font-size:12px;color:#6B7280;word-break:break-all;margin-top:15px;
+  font-family:monospace;
+}
+
+/* RESPONSIVE */
+@media (max-width:480px){
+  .card{padding:24px 18px;margin:16px 10px}
+  .s1-emoji{font-size:40px}
+  .s1-title{font-size:18px}
+  .star{font-size:44px}
+  .gr-icon,.br-icon,.esc-icon{font-size:56px}
+  .submit-btn{padding:14px;font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="h-left">
+    <div class="h-logo">🍖</div>
+    <div>
+      <div class="h-name">Sky Grill</div>
+      <div class="h-loc">📍 Kishangarh, Ajmer</div>
+    </div>
+  </div>
+  <div class="h-badge" id="tableNo">Table No. 7</div>
+</div>
+
+<div class="card">
+
+  <!-- SCREEN 1: STAR RATING -->
+  <div class="screen active" id="s1">
+    <div class="s1-head">
+      <span class="s1-emoji" id="s1emoji">😊</span>
+      <div class="s1-title">Aapka experience kaisa raha?</div>
+      <div class="s1-sub">Apni rating dijiye — Google jaisi simple!</div>
+    </div>
+
+    <div class="stars-row" id="starsRow">
+      <span class="star" data-v="1">★</span>
+      <span class="star" data-v="2">★</span>
+      <span class="star" data-v="3">★</span>
+      <span class="star" data-v="4">★</span>
+      <span class="star" data-v="5">★</span>
+    </div>
+    <div class="star-label" id="starLabel"></div>
+
+    <div class="rating-info">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Google Reviews par post hoga
+    </div>
+  </div>
+
+  <!-- SCREEN 2A: GOOD PROMPTS -->
+  <div class="screen" id="s2good">
+    <div class="prompts-head">
+      <div class="prompts-title">Kya khaas laga aapko? 😍</div>
+      <div class="prompts-sub">Jo bhi accha laga select karein (multiple)</div>
+    </div>
+
+    <div class="chips-label">Khane ke baare mein</div>
+    <div class="chips-grid">
+      <div class="chip pos" data-t="Khana bilkul lajawaab tha 🍽️"><span class="ci">🍽️</span>Khana lajawaab</div>
+      <div class="chip pos" data-t="Taste ekdum perfect tha 😋"><span class="ci">😋</span>Taste perfect</div>
+      <div class="chip pos" data-t="Portions kaafi bade the 🥘"><span class="ci">🥘</span>Portion bada</div>
+      <div class="chip pos" data-t="Variety bahut acchi thi 📋"><span class="ci">📋</span>Variety acchi</div>
+    </div>
+
+    <div class="chips-label">Service & Mahaul</div>
+    <div class="chips-grid">
+      <div class="chip pos" data-t="Service super fast thi ⚡"><span class="ci">⚡</span>Fast service</div>
+      <div class="chip pos" data-t="Staff bahut helpful tha 🙏"><span class="ci">🙏</span>Helpful staff</div>
+      <div class="chip pos" data-t="Ambiance bahut sundar tha ✨"><span class="ci">✨</span>Sundar ambiance</div>
+      <div class="chip pos" data-t="Paisa vasool tha bilkul 💰"><span class="ci">💰</span>Paisa vasool</div>
+    </div>
+
+    <button class="submit-btn btn-good" onclick="submitGood()">
+      ⭐ Google par Review Post Karein →
+    </button>
+  </div>
+
+  <!-- SCREEN 2B: BAD PROMPTS -->
+  <div class="screen" id="s2bad">
+    <div class="prompts-head">
+      <div class="prompts-title">Kya problem aayi? 😕</div>
+      <div class="prompts-sub">Batayein — hum zaroor sudharenge</div>
+    </div>
+
+    <div class="chips-label">Khane ki problem</div>
+    <div class="chips-grid">
+      <div class="chip neg" data-t="Khana thanda tha 🥶"><span class="ci">🥶</span>Khana thanda</div>
+      <div class="chip neg" data-t="Taste accha nahi tha 😔"><span class="ci">😔</span>Taste kharab</div>
+      <div class="chip neg" data-t="Portion bahut chhota tha 😤"><span class="ci">😤</span>Portion chhota</div>
+      <div class="chip neg" data-t="Quality theek nahi thi 👎"><span class="ci">👎</span>Quality kharab</div>
+    </div>
+
+    <div class="chips-label">Service ki problem</div>
+    <div class="chips-grid">
+      <div class="chip neg" data-t="Service bahut slow thi 🐢"><span class="ci">🐢</span>Slow service</div>
+      <div class="chip neg" data-t="Staff ka behaviour theek nahi tha 😕"><span class="ci">😕</span>Staff rude tha</div>
+      <div class="chip neg" data-t="Safai ka dhyan nahi tha 🧹"><span class="ci">🧹</span>Safai nahi thi</div>
+      <div class="chip neg" data-t="Price bahut zyada laga 💸"><span class="ci">💸</span>Price zyada</div>
+    </div>
+
+    <button class="submit-btn btn-bad" onclick="submitBad()">
+      📩 Private Feedback Bhejein
+    </button>
+  </div>
+
+  <!-- SCREEN 3A: GOOD RESULT -->
+  <div class="screen" id="s3good">
+    <div class="good-result">
+      <span class="gr-icon">🎉</span>
+      <div class="gr-title">Bahut shukriya!</div>
+      <div class="gr-msg">Aapka feedback sun ke dil khush ho gaya! Niche Google par bhi share karein — dusre customers ko bahut madad hogi.</div>
+
+      <div class="review-selected" id="goodTags"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3B: BAD RESULT + TIMER -->
+  <div class="screen" id="s3bad">
+    <div class="bad-result">
+      <span class="br-icon">🙏</span>
+      <div class="br-title">Feedback Mil Gaya!</div>
+      <div class="br-msg">Hume khed hai. Manager ko abhi alert kar diya gaya hai. Agar <strong>1 ghante mein</strong> resolve nahi hua toh aapka review Google par jayega.</div>
+
+      <div class="timer-box">
+        <div class="tb-title">⏱️ Manager Response Timer</div>
+        <div class="tb-timer" id="timerDisplay">01:00:00</div>
+        <div class="tb-sub">Agar time khatam hua → review Google par post ho jayega</div>
+      </div>
+
+      <div class="alert-sent">
+        <div class="as-title">✅ Alert Bheja Gaya</div>
+        <div class="as-row">📱 WhatsApp: +91 98290 00097</div>
+        <div class="as-row">📧 Email: manager@skygrill.com</div>
+        <div class="as-row">🔔 Notification: Push alert sent</div>
+      </div>
+
+      <div class="private-note">
+        🔒 Abhi tak aapka review <strong>Google par nahi gaya</strong>. Manager se direct baat karna chahein toh:<br>
+        <strong style="color:var(--text)">📞 +91 98290 00097</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: ESCALATION -->
+  <div class="screen" id="s4esc">
+    <div class="esc-result">
+      <span class="esc-icon">⚠️</span>
+      <div class="esc-title">1 Ghanta Ho Gaya!</div>
+      <div class="esc-msg">Manager ne abhi tak respond nahi kiya. Aapka feedback ab Google par post kiya ja raha hai taaki doosre customers aware ho sakein.</div>
+
+      <button class="esc-btn" onclick="openQRModal()">
+        📱 QR Code Dikhayein
+      </button>
+
+      <a class="esc-btn" href="https://maps.google.com/?q=Sky+Grill+Kishangarh" target="_blank" style="margin-top:10px">
+        <svg width="20" height="20" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Google par Review Post Karein
+      </a>
+
+      <div style="font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6">
+        Agli baar behtar experience milega — promise! 🙏
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- QR CODE MODAL -->
+<div class="qr-modal" id="qrModal">
+  <button class="qr-close" onclick="closeQRModal()">✕</button>
+  <div class="qr-content">
+    <div style="font-size:16px;font-weight:700;margin-bottom:15px">Apna QR Code Save Karein</div>
+    <div id="qrcode"></div>
+    <div class="qr-url" id="qrUrl"></div>
+    <button class="submit-btn btn-good" style="margin-top:15px" onclick="downloadQR()">
+      📥 Screenshot Karein
+    </button>
+  </div>
+</div>
+
+<div class="footer">Powered by <span>ReviewPro</span> · Smart Review Management · Demo v1.0</div>
+
+<script>
+// CONFIG
+const RESTAURANT_ID = 'sky-grill-001';
+const TIMER_DURATION = 3600; // 60 minutes in seconds
+const feelings = ['','Bahut bura raha 😞','Theek nahi tha 😕','Average tha 😐','Accha laga 😊','Zabardast! 🤩'];
+const emojis = ['😊','😡','😕','😐','😊','🤩'];
+
+// STATE
+let currentRating = 0;
+let selectedTags = [];
+let timerInterval = null;
+let timeRemaining = TIMER_DURATION;
+let pageUrl = window.location.href;
+
+// INITIALIZATION
+document.addEventListener('DOMContentLoaded', () => {
+  initializeStars();
+  initializeChips();
+  loadFromLocalStorage();
+  generatePageUrl();
+});
+
+// URL GENERATION
+function generatePageUrl() {
+  // Get current URL - in production this would be your deployed Netlify URL
+  pageUrl = window.location.href.split('?')[0];
+  
+  // Add table parameter for QR tracking
+  const urlParams = new URLSearchParams(window.location.search);
+  const tableNo = urlParams.get('table') || '7';
+  pageUrl = pageUrl + (pageUrl.includes('?') ? '&' : '?') + 'table=' + tableNo;
+  
+  // Update table badge
+  document.getElementById('tableNo').textContent = `Table No. ${tableNo}`;
+}
+
+// STAR RATING
+function initializeStars() {
+  document.querySelectorAll('.star').forEach(star => {
+    star.addEventListener('click', () => {
+      currentRating = parseInt(star.dataset.v);
+      applyRating(currentRating);
+    });
+    
+    star.addEventListener('mouseenter', () => {
+      if (!currentRating) previewStars(parseInt(star.dataset.v));
+    });
+    
+    star.addEventListener('mouseleave', () => {
+      if (!currentRating) previewStars(0);
+    });
+  });
+}
+
+function previewStars(value) {
+  document.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('lit', parseInt(s.dataset.v) <= value);
+  });
+  
+  const label = document.getElementById('starLabel');
+  label.textContent = value ? feelings[value] : '';
+  label.style.color = value >= 4 ? '#1B7A4A' : value > 0 ? '#C0392B' : '#6B7280';
+}
+
+function applyRating(value) {
+  previewStars(value);
+  document.getElementById('s1emoji').textContent = emojis[value];
+  
+  saveToLocalStorage('rating', value);
+  
+  setTimeout(() => {
+    if (value >= 4) {
+      showScreen('s2good');
+    } else {
+      showScreen('s2bad');
+    }
+  }, 400);
+}
+
+// CHIPS
+function initializeChips() {
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      this.classList.toggle('sel');
+      updateSelectedTags();
+    });
+  });
+}
+
+function updateSelectedTags() {
+  selectedTags = [...document.querySelectorAll('.chip.sel')].map(c => c.dataset.t);
+  saveToLocalStorage('selectedTags', selectedTags);
+}
+
+// SUBMIT HANDLERS
+function submitGood() {
+  updateSelectedTags();
+  const box = document.getElementById('goodTags');
+  
+  if (selectedTags.length > 0) {
+    box.innerHTML = '<div class="rs-label">✅ Aapne select kiya:</div><div class="rs-tags">' +
+      selectedTags.map(t => `<span class="rs-tag">${t}</span>`).join('') + '</div>';
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+  
+  saveToLocalStorage('feedback_type', 'positive');
+  saveToLocalStorage('feedback_tags', selectedTags.join('|'));
+  showScreen('s3good');
+}
+
+function submitBad() {
+  updateSelectedTags();
+  saveToLocalStorage('feedback_type', 'negative');
+  saveToLocalStorage('feedback_tags', selectedTags.join('|'));
+  showScreen('s3bad');
+  startTimer();
+}
+
+// TIMER
+function startTimer() {
+  timeRemaining = TIMER_DURATION;
+  updateTimerDisplay();
+  
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    updateTimerDisplay();
+    saveToLocalStorage('timeRemaining', timeRemaining);
+    
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      showScreen('s4esc');
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const hours = Math.floor(timeRemaining / 3600);
+  const minutes = Math.floor((timeRemaining % 3600) / 60);
+  const seconds = timeRemaining % 60;
+  
+  document.getElementById('timerDisplay').textContent =
+    String(hours).padStart(2, '0') + ':' +
+    String(minutes).padStart(2, '0') + ':' +
+    String(seconds).padStart(2, '0');
+}
+
+// SCREEN MANAGEMENT
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+  });
+  
+  const screen = document.getElementById(screenId);
+  screen.classList.add('active');
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// QR CODE
+function openQRModal() {
+  const modal = document.getElementById('qrModal');
+  const qrcodeDiv = document.getElementById('qrcode');
+  const qrUrl = document.getElementById('qrUrl');
+  
+  // Clear previous QR
+  qrcodeDiv.innerHTML = '';
+  
+  // Generate new QR with current page URL
+  new QRCode(qrcodeDiv, {
+    text: pageUrl,
+    width: 250,
+    height: 250,
+    colorDark: '#1A1A1A',
+    colorLight: '#FFFFFF',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  
+  qrUrl.textContent = pageUrl;
+  modal.classList.add('show');
+}
+
+function closeQRModal() {
+  document.getElementById('qrModal').classList.remove('show');
+}
+
+function downloadQR() {
+  alert('📱 QR Code ne screenshot le liya!\n\nNow share this link with customers:\n' + pageUrl);
+}
+
+// LOCAL STORAGE
+function saveToLocalStorage(key, value) {
+  try {
+    localStorage.setItem(`reviewpro_${key}`, JSON.stringify(value));
+  } catch (e) {
+    console.warn('LocalStorage unavailable:', e);
+  }
+}
+
+function loadFromLocalStorage() {
+  try {
+    const savedRating = JSON.parse(localStorage.getItem('reviewpro_rating'));
+    const savedType = localStorage.getItem('reviewpro_feedback_type');
+    const savedTime = JSON.parse(localStorage.getItem('reviewpro_timeRemaining'));
+    
+    if (savedRating) currentRating = savedRating;
+    if (savedTime && savedTime > 0) {
+      timeRemaining = savedTime;
+      // Auto-resume if on bad screen
+      if (savedType === 'negative') {
+        showScreen('s3bad');
+        startTimer();
+      }
+    }
+  } catch (e) {
+    console.warn('LocalStorage load failed:', e);
+  }
+}
+
+// MODAL CLOSE ON BACKDROP CLICK
+document.getElementById('qrModal').addEventListener('click', (e) => {
+  if (e.target.id === 'qrModal') closeQRModal();
+});
+
+// PREVENT SCROLL BOUNCE
+document.body.addEventListener('touchmove', (e) => {
+  if (e.target.closest('.chip') || e.target.closest('.star')) {
+    e.preventDefault();
+  }
+}, { passive: false });
+</script>
+
+</body>
+</html>
